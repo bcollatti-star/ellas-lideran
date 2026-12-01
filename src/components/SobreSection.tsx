@@ -28,8 +28,7 @@ export default function SobreSection() {
               Sobre el Evento
             </p>
             <h2 className="font-display text-4xl sm:text-5xl font-bold text-charcoal leading-tight mb-6">
-              ¿Qué es<br />
-              <span className="italic text-gold">Ellas Lideran?</span>
+              ¿Qué es <span className="italic text-gold">Ellas Lideran?</span>
             </h2>
             <div className="w-12 h-0.5 bg-gold mb-8" />
             <p className="text-charcoal/70 text-lg leading-relaxed mb-6">
