@@ -2,7 +2,7 @@ import { Star, Eye, Network, TrendingUp } from "lucide-react";
 import FadeIn from "@/components/FadeIn";
 
 const propósitos = [
-  { icon: Star, text: "Inspirar a nuevas generaciones de mujeres líderes." },
+  { icon: Star, text: "Inspirar a mujeres líderes." },
   { icon: Eye, text: "Visibilizar historias y proyectos que impulsan el desarrollo santafesino." },
   { icon: Network, text: "Consolidar una red provincial de mujeres que son motor de futuro y crecimiento." },
   { icon: TrendingUp, text: "Fortalecer la participación y el liderazgo femenino en todos los sectores." },
