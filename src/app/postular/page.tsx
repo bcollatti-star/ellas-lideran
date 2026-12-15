@@ -189,11 +189,13 @@ export default function PostularPage() {
                 </div>
                 <div>
                   <label className={labelClass}>¿Por qué la postulás? *</label>
-                  <textarea required rows={4} placeholder="Contanos quién es, qué hace y por qué merece ser reconocida..." value={form.descripcion} onChange={set("descripcion")} className={`${inputClass} resize-none`} />
+                  <textarea required rows={4} maxLength={500} placeholder="Contanos quién es, qué hace y por qué merece ser reconocida..." value={form.descripcion} onChange={set("descripcion")} className={`${inputClass} resize-none`} />
+                  <p className="text-right text-charcoal/30 text-xs mt-1">{form.descripcion.length}/500</p>
                 </div>
                 <div>
                   <label className={labelClass}>Principales logros o proyectos</label>
-                  <textarea rows={3} placeholder="Mencioná logros concretos, proyectos destacados, impacto en la comunidad..." value={form.logros} onChange={set("logros")} className={`${inputClass} resize-none`} />
+                  <textarea rows={3} maxLength={300} placeholder="Mencioná logros concretos, proyectos destacados, impacto en la comunidad..." value={form.logros} onChange={set("logros")} className={`${inputClass} resize-none`} />
+                  <p className="text-right text-charcoal/30 text-xs mt-1">{form.logros.length}/300</p>
                 </div>
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
@@ -221,7 +223,7 @@ export default function PostularPage() {
             <button type="submit" disabled={loading} className="w-full flex items-center justify-center gap-2 py-4 bg-gold text-white font-bold rounded-2xl hover:bg-gold-dark disabled:opacity-70 transition-all duration-200 hover:-translate-y-0.5 shadow-lg shadow-gold/20 text-sm">
               {loading ? <span className="inline-block w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" /> : <><Send size={16} /> Enviar postulación</>}
             </button>
-            <p className="text-charcoal/40 text-xs text-center">Al enviar aceptás que la organización use esta información en el proceso de selección.</p>
+            <p className="text-charcoal/40 text-xs text-center">Al enviar aceptás que la organización use esta información en el proceso de selección. En caso de ser necesario para avanzar en el proceso, nos contactaremos para solicitar más información.</p>
           </form>
         )}
       </div>
