@@ -191,21 +191,12 @@ export default function AdminPage() {
   if (authed === null) return <div className="min-h-screen bg-charcoal flex items-center justify-center"><div className="w-6 h-6 border-2 border-gold/40 border-t-gold rounded-full animate-spin" /></div>;
   if (authed === false) return <LoginForm onLogin={handleLogin} />;
 
-  const filtered = data.filter(p => {
-    const q = search.toLowerCase();
-    const matchSearch = !q || p.nombre_candidata?.toLowerCase().includes(q) || p.nombre_postulante?.toLowerCase().includes(q) || p.ciudad_candidata?.toLowerCase().includes(q);
-    const matchAmbito = ambitoFilter === "Todos" || p.ambito === ambitoFilter;
-    const matchEstado = estadoFilter === "Todos" || p.estado === estadoFilter;
-    const matchCiudad = ciudadFilter === "Todas" || normCiudad(p.ciudad_candidata) === normCiudad(ciudadFilter);
-    return matchSearch && matchAmbito && matchEstado && matchCiudad;
-  });
-
   const normCiudad = (c?: string): string => {
     if (!c?.trim()) return "sin ciudad";
     let s = c.trim();
-    s = s.replace(/\s*\([^)]*\)/g, "");                          // remove "(Santa Fe)" etc.
-    s = s.replace(/\s*,.*$/, "");                                 // remove ", Santa Fe" etc.
-    s = s.replace(/^(.+?)\s+(?:santa\s+fe|sta\.?\s*fe)\s*$/i, "$1"); // remove trailing province
+    s = s.replace(/\s*\([^)]*\)/g, "");
+    s = s.replace(/\s*,.*$/, "");
+    s = s.replace(/^(.+?)\s+(?:santa\s+fe|sta\.?\s*fe)\s*$/i, "$1");
     s = s.replace(/[.,;:\s]+$/, "").trim();
     return s.toLowerCase();
   };
@@ -214,6 +205,15 @@ export default function AdminPage() {
     if (key === "sin ciudad") return "Sin ciudad";
     return key.replace(/\b\w/g, l => l.toUpperCase());
   };
+
+  const filtered = data.filter(p => {
+    const q = search.toLowerCase();
+    const matchSearch = !q || p.nombre_candidata?.toLowerCase().includes(q) || p.nombre_postulante?.toLowerCase().includes(q) || p.ciudad_candidata?.toLowerCase().includes(q);
+    const matchAmbito = ambitoFilter === "Todos" || p.ambito === ambitoFilter;
+    const matchEstado = estadoFilter === "Todos" || p.estado === estadoFilter;
+    const matchCiudad = ciudadFilter === "Todas" || normCiudad(p.ciudad_candidata) === normCiudad(ciudadFilter);
+    return matchSearch && matchAmbito && matchEstado && matchCiudad;
+  });
   const baseFilter = (p: Postulacion) => {
     const q = search.toLowerCase();
     const matchSearch = !q || p.nombre_candidata?.toLowerCase().includes(q) || p.nombre_postulante?.toLowerCase().includes(q) || p.ciudad_candidata?.toLowerCase().includes(q);
