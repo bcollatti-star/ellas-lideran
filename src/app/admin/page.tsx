@@ -200,10 +200,16 @@ export default function AdminPage() {
     return matchSearch && matchAmbito && matchEstado && matchCiudad;
   });
 
-  const countByAmbito = AMBITOS.slice(1).map(a => ({ ambito: a, count: data.filter(p => p.ambito === a).length })).filter(x => x.count > 0);
+  const baseFilter = (p: Postulacion) => {
+    const q = search.toLowerCase();
+    const matchSearch = !q || p.nombre_candidata?.toLowerCase().includes(q) || p.nombre_postulante?.toLowerCase().includes(q) || p.ciudad_candidata?.toLowerCase().includes(q);
+    const matchEstado = estadoFilter === "Todos" || p.estado === estadoFilter;
+    return matchSearch && matchEstado;
+  };
+  const countByAmbito = AMBITOS.slice(1).map(a => ({ ambito: a, count: data.filter(p => baseFilter(p) && (ciudadFilter === "Todas" || p.ciudad_candidata === ciudadFilter) && p.ambito === a).length })).filter(x => x.count > 0);
   const countByEstado = { sin_revisar: data.filter(p => p.estado === "sin_revisar").length, preseleccionada: data.filter(p => p.estado === "preseleccionada").length, descartada: data.filter(p => p.estado === "descartada").length };
   const countByLocalidad = Object.entries(
-    data.reduce<Record<string, number>>((acc, p) => {
+    data.filter(p => baseFilter(p) && (ambitoFilter === "Todos" || p.ambito === ambitoFilter)).reduce<Record<string, number>>((acc, p) => {
       const ciudad = p.ciudad_candidata?.trim() || "Sin ciudad";
       acc[ciudad] = (acc[ciudad] || 0) + 1;
       return acc;
