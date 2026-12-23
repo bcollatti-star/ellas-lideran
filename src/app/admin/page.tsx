@@ -200,7 +200,20 @@ export default function AdminPage() {
     return matchSearch && matchAmbito && matchEstado && matchCiudad;
   });
 
-  const normCiudad = (c?: string) => (c?.trim() || "Sin ciudad").toLowerCase();
+  const normCiudad = (c?: string): string => {
+    if (!c?.trim()) return "sin ciudad";
+    let s = c.trim();
+    s = s.replace(/\s*\([^)]*\)/g, "");                          // remove "(Santa Fe)" etc.
+    s = s.replace(/\s*,.*$/, "");                                 // remove ", Santa Fe" etc.
+    s = s.replace(/^(.+?)\s+(?:santa\s+fe|sta\.?\s*fe)\s*$/i, "$1"); // remove trailing province
+    s = s.replace(/[.,;:\s]+$/, "").trim();
+    return s.toLowerCase();
+  };
+  const displayCiudad = (c?: string): string => {
+    const key = normCiudad(c);
+    if (key === "sin ciudad") return "Sin ciudad";
+    return key.replace(/\b\w/g, l => l.toUpperCase());
+  };
   const baseFilter = (p: Postulacion) => {
     const q = search.toLowerCase();
     const matchSearch = !q || p.nombre_candidata?.toLowerCase().includes(q) || p.nombre_postulante?.toLowerCase().includes(q) || p.ciudad_candidata?.toLowerCase().includes(q);
@@ -213,7 +226,7 @@ export default function AdminPage() {
     const map: Record<string, { display: string; count: number }> = {};
     data.filter(p => baseFilter(p) && (ambitoFilter === "Todos" || p.ambito === ambitoFilter)).forEach(p => {
       const key = normCiudad(p.ciudad_candidata);
-      if (!map[key]) map[key] = { display: p.ciudad_candidata?.trim() || "Sin ciudad", count: 0 };
+      if (!map[key]) map[key] = { display: displayCiudad(p.ciudad_candidata), count: 0 };
       map[key].count++;
     });
     return Object.entries(map).map(([key, { display, count }]) => ({ key, display, count })).sort((a, b) => b.count - a.count);
