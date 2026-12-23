@@ -196,7 +196,7 @@ export default function AdminPage() {
     const matchSearch = !q || p.nombre_candidata?.toLowerCase().includes(q) || p.nombre_postulante?.toLowerCase().includes(q) || p.ciudad_candidata?.toLowerCase().includes(q);
     const matchAmbito = ambitoFilter === "Todos" || p.ambito === ambitoFilter;
     const matchEstado = estadoFilter === "Todos" || p.estado === estadoFilter;
-    const matchCiudad = ciudadFilter === "Todas" || (p.ciudad_candidata?.trim().toLowerCase()) === ciudadFilter.toLowerCase();
+    const matchCiudad = ciudadFilter === "Todas" || normCiudad(p.ciudad_candidata) === normCiudad(ciudadFilter);
     return matchSearch && matchAmbito && matchEstado && matchCiudad;
   });
 
@@ -220,7 +220,7 @@ export default function AdminPage() {
     const matchEstado = estadoFilter === "Todos" || p.estado === estadoFilter;
     return matchSearch && matchEstado;
   };
-  const countByAmbito = AMBITOS.slice(1).map(a => ({ ambito: a, count: data.filter(p => baseFilter(p) && (ciudadFilter === "Todas" || normCiudad(p.ciudad_candidata) === ciudadFilter.toLowerCase()) && p.ambito === a).length })).filter(x => x.count > 0);
+  const countByAmbito = AMBITOS.slice(1).map(a => ({ ambito: a, count: data.filter(p => baseFilter(p) && (ciudadFilter === "Todas" || normCiudad(p.ciudad_candidata) === normCiudad(ciudadFilter)) && p.ambito === a).length })).filter(x => x.count > 0);
   const countByEstado = { sin_revisar: data.filter(p => p.estado === "sin_revisar").length, preseleccionada: data.filter(p => p.estado === "preseleccionada").length, descartada: data.filter(p => p.estado === "descartada").length };
   const countByLocalidad = (() => {
     const map: Record<string, { display: string; count: number }> = {};
