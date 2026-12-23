@@ -116,6 +116,7 @@ export default function AdminPage() {
   const [search, setSearch] = useState("");
   const [ambitoFilter, setAmbitoFilter] = useState("Todos");
   const [estadoFilter, setEstadoFilter] = useState("Todos");
+  const [ciudadFilter, setCiudadFilter] = useState("Todas");
   const [expanded, setExpanded] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [notasEdit, setNotasEdit] = useState<Record<string, string>>({});
@@ -195,11 +196,19 @@ export default function AdminPage() {
     const matchSearch = !q || p.nombre_candidata?.toLowerCase().includes(q) || p.nombre_postulante?.toLowerCase().includes(q) || p.ciudad_candidata?.toLowerCase().includes(q);
     const matchAmbito = ambitoFilter === "Todos" || p.ambito === ambitoFilter;
     const matchEstado = estadoFilter === "Todos" || p.estado === estadoFilter;
-    return matchSearch && matchAmbito && matchEstado;
+    const matchCiudad = ciudadFilter === "Todas" || p.ciudad_candidata === ciudadFilter;
+    return matchSearch && matchAmbito && matchEstado && matchCiudad;
   });
 
   const countByAmbito = AMBITOS.slice(1).map(a => ({ ambito: a, count: data.filter(p => p.ambito === a).length })).filter(x => x.count > 0);
   const countByEstado = { sin_revisar: data.filter(p => p.estado === "sin_revisar").length, preseleccionada: data.filter(p => p.estado === "preseleccionada").length, descartada: data.filter(p => p.estado === "descartada").length };
+  const countByLocalidad = Object.entries(
+    data.reduce<Record<string, number>>((acc, p) => {
+      const ciudad = p.ciudad_candidata?.trim() || "Sin ciudad";
+      acc[ciudad] = (acc[ciudad] || 0) + 1;
+      return acc;
+    }, {})
+  ).map(([ciudad, count]) => ({ ciudad, count })).sort((a, b) => b.count - a.count);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -244,6 +253,21 @@ export default function AdminPage() {
                 <button key={ambito} onClick={() => setAmbitoFilter(ambito === ambitoFilter ? "Todos" : ambito)}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${ambitoFilter === ambito ? "bg-gold text-white" : "bg-gray-100 text-gray-600 hover:bg-gold/10"}`}>
                   {ambito} <span className="font-bold">{count}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Por localidad */}
+        {countByLocalidad.length > 0 && (
+          <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm mb-6">
+            <p className="text-xs uppercase tracking-widest text-gray-400 mb-3">Postulaciones por localidad</p>
+            <div className="flex flex-wrap gap-2">
+              {countByLocalidad.map(({ ciudad, count }) => (
+                <button key={ciudad} onClick={() => setCiudadFilter(ciudad === ciudadFilter ? "Todas" : ciudad)}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${ciudadFilter === ciudad ? "bg-gold text-white" : "bg-gray-100 text-gray-600 hover:bg-gold/10"}`}>
+                  {ciudad} <span className="font-bold">{count}</span>
                 </button>
               ))}
             </div>
