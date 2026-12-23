@@ -196,25 +196,28 @@ export default function AdminPage() {
     const matchSearch = !q || p.nombre_candidata?.toLowerCase().includes(q) || p.nombre_postulante?.toLowerCase().includes(q) || p.ciudad_candidata?.toLowerCase().includes(q);
     const matchAmbito = ambitoFilter === "Todos" || p.ambito === ambitoFilter;
     const matchEstado = estadoFilter === "Todos" || p.estado === estadoFilter;
-    const matchCiudad = ciudadFilter === "Todas" || p.ciudad_candidata === ciudadFilter;
+    const matchCiudad = ciudadFilter === "Todas" || (p.ciudad_candidata?.trim().toLowerCase()) === ciudadFilter.toLowerCase();
     return matchSearch && matchAmbito && matchEstado && matchCiudad;
   });
 
+  const normCiudad = (c?: string) => (c?.trim() || "Sin ciudad").toLowerCase();
   const baseFilter = (p: Postulacion) => {
     const q = search.toLowerCase();
     const matchSearch = !q || p.nombre_candidata?.toLowerCase().includes(q) || p.nombre_postulante?.toLowerCase().includes(q) || p.ciudad_candidata?.toLowerCase().includes(q);
     const matchEstado = estadoFilter === "Todos" || p.estado === estadoFilter;
     return matchSearch && matchEstado;
   };
-  const countByAmbito = AMBITOS.slice(1).map(a => ({ ambito: a, count: data.filter(p => baseFilter(p) && (ciudadFilter === "Todas" || p.ciudad_candidata === ciudadFilter) && p.ambito === a).length })).filter(x => x.count > 0);
+  const countByAmbito = AMBITOS.slice(1).map(a => ({ ambito: a, count: data.filter(p => baseFilter(p) && (ciudadFilter === "Todas" || normCiudad(p.ciudad_candidata) === ciudadFilter.toLowerCase()) && p.ambito === a).length })).filter(x => x.count > 0);
   const countByEstado = { sin_revisar: data.filter(p => p.estado === "sin_revisar").length, preseleccionada: data.filter(p => p.estado === "preseleccionada").length, descartada: data.filter(p => p.estado === "descartada").length };
-  const countByLocalidad = Object.entries(
-    data.filter(p => baseFilter(p) && (ambitoFilter === "Todos" || p.ambito === ambitoFilter)).reduce<Record<string, number>>((acc, p) => {
-      const ciudad = p.ciudad_candidata?.trim() || "Sin ciudad";
-      acc[ciudad] = (acc[ciudad] || 0) + 1;
-      return acc;
-    }, {})
-  ).map(([ciudad, count]) => ({ ciudad, count })).sort((a, b) => b.count - a.count);
+  const countByLocalidad = (() => {
+    const map: Record<string, { display: string; count: number }> = {};
+    data.filter(p => baseFilter(p) && (ambitoFilter === "Todos" || p.ambito === ambitoFilter)).forEach(p => {
+      const key = normCiudad(p.ciudad_candidata);
+      if (!map[key]) map[key] = { display: p.ciudad_candidata?.trim() || "Sin ciudad", count: 0 };
+      map[key].count++;
+    });
+    return Object.entries(map).map(([key, { display, count }]) => ({ key, display, count })).sort((a, b) => b.count - a.count);
+  })();
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -270,10 +273,10 @@ export default function AdminPage() {
           <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm mb-6">
             <p className="text-xs uppercase tracking-widest text-gray-400 mb-3">Postulaciones por localidad</p>
             <div className="flex flex-wrap gap-2">
-              {countByLocalidad.map(({ ciudad, count }) => (
-                <button key={ciudad} onClick={() => setCiudadFilter(ciudad === ciudadFilter ? "Todas" : ciudad)}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${ciudadFilter === ciudad ? "bg-gold text-white" : "bg-gray-100 text-gray-600 hover:bg-gold/10"}`}>
-                  {ciudad} <span className="font-bold">{count}</span>
+              {countByLocalidad.map(({ key, display, count }) => (
+                <button key={key} onClick={() => setCiudadFilter(key === ciudadFilter.toLowerCase() ? "Todas" : display)}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${ciudadFilter.toLowerCase() === key ? "bg-gold text-white" : "bg-gray-100 text-gray-600 hover:bg-gold/10"}`}>
+                  {display} <span className="font-bold">{count}</span>
                 </button>
               ))}
             </div>
