@@ -11,7 +11,7 @@ const KITS: Record<string, {
   prensa: {
     nombre: "Kit de Prensa",
     subtitulo: "Material oficial para medios",
-    descripcion: "Gracias por tu interés en Ellas Lideran Santa Fe. A continuación encontrás el material oficial de la segunda edición 2027, listo para su uso periodístico.",
+    descripcion: "Gracias por tu interés en Ellas Lideran Santa Fe. A continuación encontrás el material oficial de la segunda edición 2027.",
     archivos: [
       {
         label: "Media Kit 2027",
@@ -114,7 +114,7 @@ export default async function KitPage({ params }: { params: Promise<{ slug: stri
             alt="Ellas Lideran Santa Fe"
             width={260}
             height={104}
-            className="h-12 w-auto"
+            className="h-16 w-auto"
           />
         </div>
 
@@ -128,7 +128,7 @@ export default async function KitPage({ params }: { params: Promise<{ slug: stri
         {/* Header */}
         <div className="text-center mb-10">
           <p className="text-[#C6A24C] text-[10px] uppercase tracking-[0.3em] font-medium mb-3">
-            Segunda Edición · Santa Fe · 2027
+            Segunda Edición · 2027
           </p>
           <h1
             className="text-white text-3xl sm:text-4xl font-semibold mb-3"
@@ -178,9 +178,8 @@ export default async function KitPage({ params }: { params: Promise<{ slug: stri
 
         {/* Footer */}
         <div className="text-center border-t border-white/8 pt-8">
-          <p className="text-white/20 text-[11px] leading-relaxed">
-            Este material fue preparado especialmente para vos.<br />
-            Es confidencial y de uso exclusivo del destinatario.
+          <p className="text-white/30 text-xs leading-relaxed">
+            Este material es confidencial y de uso exclusivo del destinatario.
           </p>
           <a
             href="https://instagram.com/ellaslideransantafe"
