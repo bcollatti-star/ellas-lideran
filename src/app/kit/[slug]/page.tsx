@@ -114,7 +114,7 @@ export default async function KitPage({ params }: { params: Promise<{ slug: stri
             alt="Ellas Lideran Santa Fe"
             width={260}
             height={104}
-            className="h-16 w-auto"
+            className="h-24 w-auto"
           />
         </div>
 
